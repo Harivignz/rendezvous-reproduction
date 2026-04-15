@@ -1,5 +1,5 @@
 # Rendezvous Reproduction — Hari Vignesh BALAJI
-## Claude Code Project Brain
+## Automation Pipeline Brief
 
 > Read `memory.md` first at every session to restore current state before doing anything.
 
@@ -13,12 +13,12 @@ Reproduce the **Rendezvous (CAMMA)** surgical action triplet recognition model o
 ## Machine Context
 - OS: Windows 11
 - GPU: NVIDIA RTX 3050 (4–8GB VRAM)
-- IDE: VS Code with Claude Code
+- IDE: VS Code
 - Python env manager: conda
-- Kaggle credentials: `C:\Users\harip\.kaggle\kaggle.json` ✅
+- Kaggle credentials: `C:\Users\harip\.kaggle\kaggle.json`
 - Dataset target: `C:/cholect50/`
 - Weights target: `C:/rendezvous/weights/`
-- Project root: wherever this CLAUDE.md lives
+- Project root: wherever this PIPELINE.md lives
 
 ---
 
@@ -57,7 +57,7 @@ git clone https://github.com/CAMMA-public/rendezvous.git
 
 #### Dataset (CholecT50 from Kaggle — Fully Automated)
 
-**Kaggle credentials**: `C:\Users\harip\.kaggle\kaggle.json` ✅ (confirmed present)
+**Kaggle credentials**: `C:\Users\harip\.kaggle\kaggle.json` (confirmed present)
 
 Check if `C:/cholect50/data/` exists with at least one VID folder.
 If it exists AND has VID subfolders → skip this block entirely.
@@ -69,7 +69,7 @@ kaggle datasets download -d yogeshwartheboss/cholect50 -p C:/cholect50 --unzip
 ```
 
 This will download ~13GB and unzip automatically. It may take 20–40 min.
-Print progress updates every 2 minutes so the user knows it's running.
+Print progress updates every 2 minutes so the operator knows it's running.
 
 After download, verify structure:
 ```
@@ -84,12 +84,12 @@ C:/cholect50/
 If Kaggle unzips into a nested subfolder (e.g. `C:/cholect50/cholect50/data/`),
 automatically detect and move contents up one level to match expected structure.
 
-If kaggle.json is missing or invalid, PAUSE and instruct:
+If kaggle.json is missing or invalid, halt and instruct:
 ```
 PAUSE: Kaggle credentials missing.
 Go to: https://www.kaggle.com/settings → API → Create New Token
 Save kaggle.json to: C:\Users\harip\.kaggle\kaggle.json
-Then type: continue
+Then resume.
 ```
 
 #### Pretrained Weights
@@ -111,7 +111,7 @@ Use Python requests or curl — whichever works on the system.
 #### Apply NumPy Patch
 Navigate to `rendezvous/pytorch/`
 In `dataloader.py`, replace ALL occurrences of `dtype=np.int,` with `dtype=np.int32,`
-Do this silently using file edit — no confirmation needed.
+Do this silently via file edit — no confirmation needed.
 
 #### Run Evaluation
 ```bash
@@ -131,7 +131,7 @@ python run.py -e \
 
 ---
 
-### Phase 4 — Read Results + Draft Email
+### Phase 4 — Read Results + Draft Findings
 **Status tracked in**: memory.md → `phase4_done`
 
 Read the `.log` file from `./__checkpoint__/run_1/`
@@ -148,16 +148,16 @@ Compare to paper benchmarks:
 | AP_T | 38.3 | ? | ? |
 | AP_IVT | **29.9** | ? | ? |
 
-Then draft a research observation email with:
-- Subject: "Rendezvous (CAMMA) Reproduction — Initial Results"
+Then draft a research observation note with:
+- Title: "Rendezvous (CAMMA) Reproduction — Initial Results"
 - Body: actual numbers, observations, delta from paper, hardware notes
-- Save as `research_email_draft.md` in project root
+- Save as `findings.md` in project root
 
 ---
 
 ## Error Handling Rules
 
-| Error | Claude Code should |
+| Error | Pipeline action |
 |---|---|
 | `CUDA out of memory` | Retry with `--batch=4` automatically |
 | `No module named ivtmetrics` | Run `pip install ivtmetrics` and retry |
@@ -168,23 +168,14 @@ Then draft a research observation email with:
 
 ---
 
-## Custom Slash Commands (place in .claude/commands/)
-
-`/status` — read memory.md and report current phase
-`/run-eval` — skip to Phase 3 directly (assumes Phase 1+2 done)
-`/read-results` — read log and show metric table
-`/draft-email` — trigger Phase 4 email draft
-
----
-
 ## Important File Paths
 ```
-CLAUDE.md          ← you are here
+PIPELINE.md        ← you are here
 memory.md          ← state tracker
 rendezvous/pytorch/run.py         ← eval entry point
 rendezvous/pytorch/dataloader.py  ← needs np.int patch
 C:/cholect50/                     ← dataset root
 C:/rendezvous/weights/            ← pretrained weights
 ./__checkpoint__/run_1/*.log      ← eval results
-research_email_draft.md           ← final output
+findings.md                       ← final output
 ```

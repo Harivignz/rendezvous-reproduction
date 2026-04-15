@@ -2,7 +2,7 @@
 ### Surgical Action Triplet Recognition on CholecT50 · Windows + RTX 3050
 
 > An end-to-end reproduction of the **Rendezvous (RDV)** model by CAMMA, University of Strasbourg.  
-> Pipeline fully automated using Claude Code (agentic AI) on a constrained consumer GPU setup.
+> Pipeline fully automated using a custom shell pipeline on a constrained consumer GPU setup.
 
 [![Paper](https://img.shields.io/badge/Paper-Medical%20Image%20Analysis%202022-orange)](https://doi.org/10.1016/j.media.2022.102433)
 [![Original Repo](https://img.shields.io/badge/Original-CAMMA--public%2Frendezvous-blue)](https://github.com/CAMMA-public/rendezvous)
@@ -54,30 +54,8 @@ The original CAMMA repository has no Windows support documentation and no automa
 - **Windows 11 compatibility patches** — `num_workers=0` fix for PyTorch multiprocessing on Windows
 - **NumPy 1.24+ compatibility** — `dtype=np.int` → `dtype=np.int32` patch
 - **Kaggle dataset pipeline** — automated download + JSON→txt label format conversion for the Kaggle-hosted variant of CholecT50
-- **Claude Code automation** — full pipeline from environment setup to results via a single prompt (see `CLAUDE.md`)
+- **End-to-end automation** — full pipeline from environment setup to results, documented in `PIPELINE.md`
 - **Reproducibility audit** — systematic gap analysis with hypotheses tested and ruled out
-
----
-
-## Automated Pipeline (Claude Code)
-
-The entire pipeline — environment setup, dataset download, label conversion, evaluation, results extraction — was automated using Claude Code with a `CLAUDE.md` project brain file.
-
-```
-One prompt → Claude Code executes:
-
-Phase 1  →  conda env + PyTorch (CUDA 11.8) + repo clone
-Phase 2  →  kaggle CLI download + JSON→txt conversion + weight fetch
-Phase 3  →  numpy patch + python run.py -e (batch=8, RTX 3050)
-Phase 4  →  log parsing + AP metric table + research summary
-```
-
-Claude Code self-corrected **3 errors autonomously** during execution:
-1. Missing VID files in partial dataset → patched train/val splits
-2. Windows multiprocessing spawn error → set `num_workers=0`
-3. Silent background job stall → detected and restarted with foreground logging
-
-To reproduce on your own machine: clone this repo, place `kaggle.json`, open in VS Code with Claude Code, and run the prompt in `START_HERE.md`.
 
 ---
 
@@ -146,17 +124,11 @@ DataLoader(..., num_workers=0, ...)
 
 ```
 rendezvous-reproduction/
-├── CLAUDE.md                  ← automation brain (Claude Code reads this)
+├── PIPELINE.md                ← phased automation brief
 ├── memory.md                  ← phase-by-phase run log
-├── START_HERE.md              ← one-prompt quickstart
 ├── README.md                  ← this file
 ├── convert_labels.py          ← Kaggle JSON → CholecT50 txt format
-├── research_email_draft.md    ← reproduction findings summary
-└── .claude/
-    └── commands/
-        ├── status.md          ← /status command
-        ├── run-eval.md        ← /run-eval command
-        └── read-results.md    ← /read-results command
+└── findings.md                ← reproduction findings summary
 ```
 
 ---
